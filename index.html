@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="A birthday surprise website for Felecia, made with love by Ian." />
+  <meta name="theme-color" content="#fdf0f2" />
+  <title>Happy Birthday, Felecia 💌</title>
+
+  <!-- Google Fonts: Playfair Display, Dancing Script, Alex Brush (calligraphy letter) & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Floating Hearts Layer (used by Hero celebration) -->
+  <div id="hearts-layer" class="hearts-layer" aria-hidden="true"></div>
+
+  <!-- Shared Audio Player (single instance controlled by MusicSystem in script.js) -->
+  <audio id="bg-music" preload="auto" loop aria-hidden="true"></audio>
+
+  <!-- Floating Music Toggle Button (appears once the letter is opened) -->
+  <div id="music-control" class="music-control" hidden>
+    <span id="music-track-toast" class="music-track-toast" role="status" aria-live="polite"></span>
+    <button
+      id="music-toggle-btn"
+      class="music-toggle-btn"
+      type="button"
+      aria-label="Pause music"
+      aria-pressed="false"
+      title="Play / Pause music"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <svg class="icon-muted" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
+
+  <main id="page-content">
+    <!-- ==========================================================
+         SECTION 1: INTRO / HERO (Silent until letter opens)
+         ========================================================== -->
+    <section id="hero" class="section hero" aria-label="Birthday greeting">
+      <!-- Soft drifting bokeh ornaments (CSS transforms only) -->
+      <div class="hero-bokeh" aria-hidden="true">
+        <span class="bokeh b1"></span>
+        <span class="bokeh b2"></span>
+        <span class="bokeh b3"></span>
+        <span class="bokeh b4"></span>
+        <span class="bokeh b5"></span>
+      </div>
+
+      <!-- Subtle floating gold sparkles -->
+      <div class="hero-sparkles" aria-hidden="true">
+        <span class="sparkle s1">✦</span>
+        <span class="sparkle s2">✧</span>
+        <span class="sparkle s3">✦</span>
+        <span class="sparkle s4">✧</span>
+        <span class="sparkle s5">✦</span>
+      </div>
+
+      <div class="hero-inner">
+        <!-- Pre-tap Gate State -->
+        <div id="hero-gate" class="hero-gate">
+          <div class="hero-ornament" aria-hidden="true">
+            <span class="orn-line"></span>
+            <span class="orn-heart">♥</span>
+            <span class="orn-line"></span>
+          </div>
+          <p class="hero-eyebrow">A little birthday surprise</p>
+          <p class="hero-from">Made with love for <span data-her-name>Felecia</span></p>
+
+          <button id="tap-to-open-btn" class="tap-open-btn" type="button">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span class="btn-label">Tap to open 💌</span>
+          </button>
+
+          <p class="hero-hint">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            Turn your sound on for the letter &amp; songs
+          </p>
+        </div>
+
+        <!-- Post-tap Greeting Reveal State -->
+        <div id="hero-reveal" class="hero-reveal" aria-live="polite" hidden>
+          <div class="hero-ornament reveal-fade" aria-hidden="true">
+            <span class="orn-line"></span>
+            <span class="orn-heart">♥</span>
+            <span class="orn-line"></span>
+          </div>
+
+          <p class="hero-eyebrow reveal-fade">Today is all about you</p>
+
+          <h1 id="hero-title" class="hero-title">
+            <span id="typed-greeting" class="typed-greeting"></span>
+            <span id="typing-cursor" class="typing-cursor" aria-hidden="true"></span>
+          </h1>
+
+          <p class="hero-subtitle reveal-fade delay-1">
+            From <span data-my-name>Ian</span>, with all my heart 💕
+          </p>
+        </div>
+      </div>
+
+      <!-- Scroll Down Cue (appears after reveal) -->
+      <a
+        id="scroll-down-cue"
+        href="#letter"
+        class="scroll-cue"
+        aria-label="Scroll down to your letter"
+        hidden
+      >
+        <span class="scroll-cue-text">Scroll down</span>
+        <span class="scroll-cue-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"></path>
+            <path d="M6 13l6 6 6-6"></path>
+          </svg>
+        </span>
+      </a>
+    </section>
+
+    <!-- ==========================================================
+         SECTION 2: THE LETTER (Starts fireworks.mp3 when opened)
+         ========================================================== -->
+    <section id="letter" class="section letter-section" data-music-section="letter" aria-labelledby="letter-heading">
+      <div class="section-header reveal-on-scroll">
+        <div class="section-eyebrow">
+          <span class="gold-dot" aria-hidden="true"></span>
+          <span>For your eyes only</span>
+          <span class="gold-dot" aria-hidden="true"></span>
+        </div>
+        <h2 id="letter-heading" class="section-title">A Letter For You</h2>
+        <p class="section-lead">Break the seal to read what's in my heart.</p>
+      </div>
+
+      <!-- Interactive Envelope -->
+      <div class="envelope-stage reveal-on-scroll">
+        <button
+          id="envelope-btn"
+          class="envelope-wrapper"
+          type="button"
+          aria-label="Open birthday letter from Ian"
+          aria-expanded="false"
+          aria-controls="letter-modal"
+        >
+          <span class="envelope-shadow" aria-hidden="true"></span>
+
+          <span class="envelope" aria-hidden="true">
+            <!-- Back panel inside envelope -->
+            <span class="envelope-back"></span>
+
+            <!-- Peeking letter paper inside -->
+            <span class="envelope-paper">
+              <span class="paper-mini-stamp">For Felecia ♥</span>
+              <span class="paper-mini-line"></span>
+              <span class="paper-mini-line short"></span>
+              <span class="paper-mini-line"></span>
+            </span>
+
+            <!-- Side & bottom front pocket flaps -->
+            <span class="envelope-left-flap"></span>
+            <span class="envelope-right-flap"></span>
+            <span class="envelope-bottom-flap"></span>
+
+            <!-- Gold inner hairline accent -->
+            <span class="envelope-trim"></span>
+
+            <!-- Top triangular flap (rotates open on click) -->
+            <span class="envelope-top-flap"></span>
+
+            <!-- Wax heart seal -->
+            <span class="wax-seal">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+          </span>
+
+          <span id="envelope-cta" class="envelope-cta">Open me 💌</span>
+        </button>
+
+        <p id="envelope-subhint" class="envelope-subhint">Tap the envelope to open your letter &amp; start the music</p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECTION 3: OUR STORY / MEMORIES (Plays cinderella.mp3)
+         ========================================================== -->
+    <section id="memories" class="section memories-section" data-music-section="memories" aria-labelledby="memories-heading">
+      <div class="section-header reveal-on-scroll">
+        <div class="section-eyebrow">
+          <span class="gold-dot" aria-hidden="true"></span>
+          <span>Our Story</span>
+          <span class="gold-dot" aria-hidden="true"></span>
+        </div>
+        <h2 id="memories-heading" class="section-title">Little Moments With You</h2>
+        <p class="section-lead">Every photo, every laugh, every walk back home.</p>
+      </div>
+
+      <!-- 3A: Where it all started (First photo of her nails) -->
+      <div class="memory-block reveal-on-scroll">
+        <h3 class="memory-subheading">Where It All Started</h3>
+        <p class="memory-desc">The soft launch that started everything.</p>
+
+        <figure class="featured-polaroid-wrap">
+          <button
+            id="first-photo-btn"
+            class="polaroid polaroid-featured"
+            type="button"
+            aria-label="Open first photo in full screen"
+          >
+            <span class="washi-tape" aria-hidden="true"></span>
+            <span class="polaroid-media" id="first-photo-media">
+              <img
+                id="first-photo-img"
+                src="./assets/photos/first-photo-nails.jpg"
+                alt="The first picture I ever took of Felecia, showing her nails"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="media-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span class="placeholder-title">First photo goes here</span>
+                <span class="placeholder-file">/assets/photos/first-photo-nails.jpg</span>
+              </span>
+            </span>
+            <figcaption id="first-photo-caption" class="polaroid-caption">
+              The first picture I ever took of you 🤍
+            </figcaption>
+          </button>
+        </figure>
+      </div>
+
+      <!-- Delicate gold divider -->
+      <div class="memory-divider reveal-on-scroll" aria-hidden="true">
+        <span class="orn-line"></span>
+        <span class="orn-heart">♥</span>
+        <span class="orn-line"></span>
+      </div>
+
+      <!-- 3B: Walking home from school (Video player) -->
+      <div class="memory-block reveal-on-scroll">
+        <h3 class="memory-subheading">Walking Home From School</h3>
+        <p class="memory-desc">My favourite part of the day, always.</p>
+
+        <div class="video-frame" id="walk-video-frame">
+          <div class="video-inner">
+            <video
+              id="walk-video"
+              class="walk-video"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="Video of walking home from school with Felecia"
+            >
+              <source id="walk-video-source" src="./assets/video/walk-from-school.mp4" type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+
+            <div class="video-placeholder" id="walk-video-placeholder" hidden aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3" ry="3"></rect>
+                <polygon points="10 9 15 12 10 15 10 9"></polygon>
+              </svg>
+              <span class="placeholder-title">Your video goes here</span>
+              <span class="placeholder-file">/assets/video/walk-from-school.mp4</span>
+              <span class="placeholder-note">Music automatically fades out while it plays 🎶</span>
+            </div>
+          </div>
+          <p id="walk-video-caption" class="video-caption">Walking home from school 💕</p>
+        </div>
+      </div>
+
+      <!-- Delicate gold divider -->
+      <div class="memory-divider reveal-on-scroll" aria-hidden="true">
+        <span class="orn-line"></span>
+        <span class="orn-heart">♥</span>
+        <span class="orn-line"></span>
+      </div>
+
+      <!-- 3C: Photo Album with two tabs -->
+      <div class="memory-block album-block reveal-on-scroll">
+        <h3 class="memory-subheading">Our Photo Album</h3>
+        <p class="memory-desc">Tap any photo to zoom in &amp; swipe through.</p>
+
+        <div class="album-tabs" role="tablist" aria-label="Photo album categories">
+          <button
+            id="tab-ootd"
+            class="album-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-ootd"
+            data-album-tab="ootd"
+          >
+            Outfit of the Day 👗
+          </button>
+          <button
+            id="tab-selfies"
+            class="album-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-selfies"
+            data-album-tab="selfies"
+          >
+            Selfies 🤳
+          </button>
+        </div>
+
+        <div
+          id="panel-ootd"
+          class="album-panel is-active"
+          role="tabpanel"
+          aria-labelledby="tab-ootd"
+        >
+          <div id="grid-ootd" class="polaroid-grid"></div>
+        </div>
+
+        <div
+          id="panel-selfies"
+          class="album-panel"
+          role="tabpanel"
+          aria-labelledby="tab-selfies"
+          hidden
+        >
+          <div id="grid-selfies" class="polaroid-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECTION 4: FUN Q&A (Plays stay-ready.mp3)
+         ========================================================== -->
+    <section id="quiz" class="section quiz-section" data-music-section="quiz" aria-labelledby="quiz-heading">
+      <div class="section-header reveal-on-scroll">
+        <div class="section-eyebrow">
+          <span class="gold-dot" aria-hidden="true"></span>
+          <span>A Little Game</span>
+          <span class="gold-dot" aria-hidden="true"></span>
+        </div>
+        <h2 id="quiz-heading" class="section-title">How Well Do You Know Us?</h2>
+        <p class="section-lead">10 cute questions — no wrong vibes, only love and hearts 💕</p>
+      </div>
+
+      <div class="quiz-card reveal-on-scroll" id="quiz-card">
+        <!-- Hearts pop layer scoped to quiz card -->
+        <div id="quiz-hearts-burst" class="quiz-hearts-burst" aria-hidden="true"></div>
+
+        <!-- Active Quiz View -->
+        <div id="quiz-play-view" class="quiz-play-view">
+          <div class="quiz-progress-meta">
+            <span id="quiz-step-label" class="quiz-step-label">Question 1 of 10</span>
+            <span id="quiz-hearts-count" class="quiz-hearts-count" aria-live="polite">
+              <span class="heart-pill-icon" aria-hidden="true">♥</span>
+              <span id="quiz-hearts-num">0</span>
+            </span>
+          </div>
+
+          <div class="quiz-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1" id="quiz-progressbar">
+            <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
+          </div>
+
+          <div id="quiz-question-stage" class="quiz-question-stage">
+            <h3 id="quiz-question-text" class="quiz-question-text"></h3>
+            <div id="quiz-options" class="quiz-options" role="group" aria-label="Answer choices"></div>
+            <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="quiz-actions">
+            <button id="quiz-next-btn" class="quiz-next-btn" type="button" hidden>
+              Next question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Final Score View -->
+        <div id="quiz-result-view" class="quiz-result-view" hidden>
+          <div class="result-badge" aria-hidden="true">💖</div>
+          <p class="result-eyebrow">You did it, <span data-her-name>Felecia</span>!</p>
+          <p class="result-score">
+            <span id="quiz-final-score">10</span>
+            <span class="result-score-total">/ <span id="quiz-final-total">10</span></span>
+          </p>
+          <p class="result-subscore">First-try hearts earned</p>
+
+          <div id="quiz-score-hearts" class="result-hearts-row" aria-hidden="true"></div>
+
+          <p id="quiz-result-message" class="result-message"></p>
+
+          <button id="quiz-replay-btn" class="quiz-replay-btn" type="button">
+            Play again 💌
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECTION 5: EXTRA FUN FEATURES (Plays pink-white.mp3)
+         ========================================================== -->
+    <section id="extras" class="section extras-section" data-music-section="extras" aria-labelledby="extras-heading">
+      <div class="section-header reveal-on-scroll">
+        <div class="section-eyebrow">
+          <span class="gold-dot" aria-hidden="true"></span>
+          <span>Just For Fun</span>
+          <span class="gold-dot" aria-hidden="true"></span>
+        </div>
+        <h2 id="extras-heading" class="section-title">Little Birthday Surprises</h2>
+        <p class="section-lead">Make a wish, flip some cards, count our days, and unwrap a gift ✨</p>
+      </div>
+
+      <!-- 5.1: Interactive "Make a wish" Birthday Cake -->
+      <div class="extra-block cake-block reveal-on-scroll">
+        <h3 class="extra-subheading">Make a Wish 🎂</h3>
+        <p id="cake-status" class="extra-desc" aria-live="polite">Tap each candle to blow it out!</p>
+
+        <div class="cake-stage" id="cake-stage">
+          <div class="cake-glow" aria-hidden="true"></div>
+
+          <div class="cake-illustration">
+            <!-- 5 Tappable Candles -->
+            <div class="candles-row" id="candles-row" role="group" aria-label="Birthday candles">
+              <button class="candle" type="button" data-candle aria-label="Blow out candle 1" aria-pressed="false">
+                <span class="candle-flame" aria-hidden="true"></span>
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body" aria-hidden="true"></span>
+              </button>
+              <button class="candle" type="button" data-candle aria-label="Blow out candle 2" aria-pressed="false">
+                <span class="candle-flame" aria-hidden="true"></span>
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body" aria-hidden="true"></span>
+              </button>
+              <button class="candle" type="button" data-candle aria-label="Blow out candle 3" aria-pressed="false">
+                <span class="candle-flame" aria-hidden="true"></span>
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body" aria-hidden="true"></span>
+              </button>
+              <button class="candle" type="button" data-candle aria-label="Blow out candle 4" aria-pressed="false">
+                <span class="candle-flame" aria-hidden="true"></span>
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body" aria-hidden="true"></span>
+              </button>
+              <button class="candle" type="button" data-candle aria-label="Blow out candle 5" aria-pressed="false">
+                <span class="candle-flame" aria-hidden="true"></span>
+                <span class="candle-smoke" aria-hidden="true"></span>
+                <span class="candle-wick" aria-hidden="true"></span>
+                <span class="candle-body" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Cake Top Tier -->
+            <div class="cake-tier cake-tier-top" aria-hidden="true">
+              <div class="cake-icing"></div>
+              <div class="cake-pearls">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Cake Bottom Tier -->
+            <div class="cake-tier cake-tier-bottom" aria-hidden="true">
+              <div class="cake-icing"></div>
+              <div class="cake-ribbon">
+                <span class="ribbon-heart">♥</span>
+              </div>
+            </div>
+
+            <!-- Gold Cake Plate -->
+            <div class="cake-plate" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="cake-actions">
+          <button id="blow-all-btn" class="soft-pill-btn" type="button">Blow them all out 💨</button>
+          <button id="relight-btn" class="soft-pill-btn" type="button" hidden>Light them again ✨</button>
+        </div>
+      </div>
+
+      <!-- Divider with sneaky Secret Hidden Heart tucked right into the ornament! -->
+      <div class="memory-divider secret-divider reveal-on-scroll">
+        <span class="orn-line" aria-hidden="true"></span>
+        <button
+          id="secret-heart-btn"
+          class="secret-heart-btn"
+          type="button"
+          aria-label="A tiny secret heart"
+          title="Psst..."
+        >
+          <span aria-hidden="true">♥</span>
+        </button>
+        <span class="orn-line" aria-hidden="true"></span>
+      </div>
+
+      <!-- 5.2: "Reasons I love you" 10 Flip Cards -->
+      <div class="extra-block reasons-block reveal-on-scroll">
+        <h3 class="extra-subheading">Reasons I Love You</h3>
+        <p class="extra-desc">Tap each card to flip it over — <span id="reasons-progress">0 / 10</span> opened 💕</p>
+        <div id="reasons-grid" class="reasons-grid"></div>
+      </div>
+
+      <div class="memory-divider reveal-on-scroll" aria-hidden="true">
+        <span class="orn-line"></span>
+        <span class="orn-heart">♥</span>
+        <span class="orn-line"></span>
+      </div>
+
+      <!-- 5.3: "Days since we met" Live Counter -->
+      <div class="extra-block counter-block reveal-on-scroll">
+        <h3 class="extra-subheading">Days Since We Met</h3>
+        <p id="met-date-label" class="extra-desc">Every second with you counts 🤍</p>
+
+        <div class="counter-card">
+          <div class="counter-main">
+            <span id="counter-days" class="counter-days">0</span>
+            <span class="counter-days-label">Days</span>
+          </div>
+          <div class="counter-subgrid" aria-live="off">
+            <div class="counter-unit">
+              <span id="counter-hours" class="unit-num">00</span>
+              <span class="unit-label">Hours</span>
+            </div>
+            <div class="counter-unit">
+              <span id="counter-minutes" class="unit-num">00</span>
+              <span class="unit-label">Minutes</span>
+            </div>
+            <div class="counter-unit">
+              <span id="counter-seconds" class="unit-num">00</span>
+              <span class="unit-label">Seconds</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="memory-divider reveal-on-scroll" aria-hidden="true">
+        <span class="orn-line"></span>
+        <span class="orn-heart">♥</span>
+        <span class="orn-line"></span>
+      </div>
+
+      <!-- 5.5: "Pick a Gift" (3 Gift Boxes revealing random coupons) -->
+      <div class="extra-block gifts-block reveal-on-scroll">
+        <h3 class="extra-subheading">Pick a Gift 🎁</h3>
+        <p class="extra-desc">Tap a box to unwrap a special coupon from me!</p>
+
+        <div class="gifts-grid" id="gifts-grid">
+          <button class="gift-box-card" type="button" data-gift-index="0" aria-expanded="false">
+            <span class="gift-visual gift-theme-blush" aria-hidden="true">
+              <span class="gift-lid">
+                <span class="gift-bow"></span>
+              </span>
+              <span class="gift-base"></span>
+            </span>
+            <span class="gift-label">Gift #1</span>
+            <span class="gift-coupon" hidden></span>
+          </button>
+
+          <button class="gift-box-card" type="button" data-gift-index="1" aria-expanded="false">
+            <span class="gift-visual gift-theme-rose" aria-hidden="true">
+              <span class="gift-lid">
+                <span class="gift-bow"></span>
+              </span>
+              <span class="gift-base"></span>
+            </span>
+            <span class="gift-label">Gift #2</span>
+            <span class="gift-coupon" hidden></span>
+          </button>
+
+          <button class="gift-box-card" type="button" data-gift-index="2" aria-expanded="false">
+            <span class="gift-visual gift-theme-gold" aria-hidden="true">
+              <span class="gift-lid">
+                <span class="gift-bow"></span>
+              </span>
+              <span class="gift-base"></span>
+            </span>
+            <span class="gift-label">Gift #3</span>
+            <span class="gift-coupon" hidden></span>
+          </button>
+        </div>
+
+        <div class="gifts-actions">
+          <button id="shuffle-gifts-btn" class="soft-pill-btn" type="button" hidden>Shuffle new coupons 🎀</button>
+        </div>
+      </div>
+
+      <p class="secret-clue reveal-on-scroll">Psst… move or tap anywhere for hearts — and there's a tiny secret heart hiding nearby 🤫</p>
+    </section>
+
+    <!-- ==========================================================
+         FINAL SECTION: CLOSING (Plays love-hate-thing.mp3)
+         ========================================================== -->
+    <section id="closing" class="section closing-section" data-music-section="closing" aria-labelledby="closing-heading">
+      <!-- Soft drifting bokeh orbs matching Hero for a full-circle ending -->
+      <div class="closing-bokeh" aria-hidden="true">
+        <span class="bokeh c1"></span>
+        <span class="bokeh c2"></span>
+        <span class="bokeh c3"></span>
+      </div>
+
+      <!-- Subtle floating gold sparkles -->
+      <div class="closing-sparkles" aria-hidden="true">
+        <span class="sparkle s1">✦</span>
+        <span class="sparkle s2">✧</span>
+        <span class="sparkle s3">✦</span>
+        <span class="sparkle s4">✧</span>
+      </div>
+
+      <div class="closing-inner reveal-on-scroll">
+        <div class="hero-ornament" aria-hidden="true">
+          <span class="orn-line"></span>
+          <span class="orn-heart">♥</span>
+          <span class="orn-line"></span>
+        </div>
+
+        <p class="closing-eyebrow">Forever &amp; always</p>
+
+        <!-- Big Pulsing Heart with glowing rings -->
+        <div class="closing-heart-wrap" aria-hidden="true">
+          <span class="heart-halo h1"></span>
+          <span class="heart-halo h2"></span>
+          <svg class="closing-big-heart" viewBox="0 0 24 24" width="110" height="110" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+
+        <h2 id="closing-heading" class="closing-title">
+          Happy Birthday, <span data-her-name>Felecia</span> ❤️
+        </h2>
+
+        <p class="closing-note">
+          Thank you for being you. Here's to another bright, happy year together.
+        </p>
+
+        <p class="closing-signature">
+          Love, <span data-my-name>Ian</span>
+        </p>
+
+        <button id="replay-top-btn" class="replay-top-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Replay from the top</span>
+        </button>
+      </div>
+
+      <footer class="site-credit">
+        Made with love for <span data-her-name>Felecia</span> · Happy Birthday 🎂
+      </footer>
+    </section>
+  </main>
+
+  <!-- ==========================================================
+       EXPANDED LETTER CARD OVERLAY (Cream paper texture)
+       ========================================================== -->
+  <div
+    id="letter-modal"
+    class="letter-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="letter-card-heading"
+    hidden
+  >
+    <div class="letter-backdrop" data-close-letter></div>
+
+    <article class="letter-card" role="document">
+      <!-- Top close button (44x44px touch target) -->
+      <button
+        id="letter-close-btn"
+        class="letter-close-btn"
+        type="button"
+        aria-label="Close letter"
+        data-close-letter
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Scrollable cream paper interior -->
+      <div class="letter-card-scroll">
+        <div class="letter-frame">
+          <header class="letter-card-header">
+            <span class="letter-stamp" aria-hidden="true">♥</span>
+            <p id="letter-card-heading" class="letter-card-label">A birthday note for <span data-her-name>Felecia</span></p>
+            <div class="letter-divider" aria-hidden="true"></div>
+          </header>
+
+          <!-- Exact letter paragraphs are populated from CONFIG.LETTER_PARAGRAPHS -->
+          <div id="letter-body" class="letter-body"></div>
+
+          <footer class="letter-card-footer">
+            <button type="button" class="letter-done-btn" data-close-letter>
+              Fold back into envelope 💌
+            </button>
+          </footer>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ==========================================================
+       FULL-SCREEN PHOTO LIGHTBOX (Swipe, Next/Prev, Keyboard)
+       ========================================================== -->
+  <div
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photo viewer"
+    hidden
+  >
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+
+    <div class="lightbox-content">
+      <button
+        id="lightbox-close-btn"
+        class="lightbox-btn lightbox-close"
+        type="button"
+        aria-label="Close photo viewer"
+        data-close-lightbox
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="lightbox-stage" id="lightbox-stage">
+        <button
+          id="lightbox-prev-btn"
+          class="lightbox-btn lightbox-nav lightbox-prev"
+          type="button"
+          aria-label="Previous photo"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <figure class="lightbox-polaroid">
+          <div class="lightbox-media" id="lightbox-media">
+            <img id="lightbox-img" src="" alt="" />
+            <video id="lightbox-video" class="lightbox-video" controls playsinline preload="metadata" hidden></video>
+            <div class="media-placeholder" aria-hidden="true">
+              <svg id="lightbox-placeholder-icon" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span class="placeholder-title" id="lightbox-placeholder-title">Photo placeholder</span>
+              <span class="placeholder-file" id="lightbox-placeholder-file"></span>
+            </div>
+          </div>
+          <figcaption class="lightbox-caption-wrap">
+            <span id="lightbox-caption" class="lightbox-caption"></span>
+            <span id="lightbox-counter" class="lightbox-counter"></span>
+          </figcaption>
+        </figure>
+
+        <button
+          id="lightbox-next-btn"
+          class="lightbox-btn lightbox-nav lightbox-next"
+          type="button"
+          aria-label="Next photo"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heart Trail Layer (spawns tiny hearts on tap / cursor move) -->
+  <div id="heart-trail-layer" class="heart-trail-layer" aria-hidden="true"></div>
+
+  <!-- Secret Hidden Heart Modal -->
+  <div
+    id="secret-modal"
+    class="secret-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="secret-modal-title"
+    hidden
+  >
+    <div class="secret-backdrop" data-close-secret></div>
+    <article class="secret-card">
+      <button
+        id="secret-close-btn"
+        class="letter-close-btn"
+        type="button"
+        aria-label="Close secret message"
+        data-close-secret
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="secret-heart-badge" aria-hidden="true">💗</div>
+      <h3 id="secret-modal-title" class="secret-title">You Found It!</h3>
+      <p id="secret-message-text" class="secret-message"></p>
+      <button type="button" class="soft-pill-btn" data-close-secret>Keep this close 💕</button>
+    </article>
+  </div>
+
+  <!-- canvas-confetti via CDN (fails gracefully if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <!-- Main application script -->
+  <script src="script.js" defer></script>
+</body>
+</html>
